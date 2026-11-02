@@ -15,29 +15,21 @@
         };
       };
 
-      mkSystem = { system, modules }:
+      mkSystem = { name, system ? "x86_64-linux" }:
         nixpkgs.lib.nixosSystem {
-          inherit system modules;
+          inherit system;
+          modules = [ ./machines/${name} ];
           specialArgs = { inherit unstableOverlay; };
         };
+
+      machineNames = [
+        "Fondue"
+        "Raclette"
+        "Tartiflette"
+        "NixMac" ## Non cheese related so down you go...
+      ];
     in {
-      nixosConfigurations = {
-        Fondue = mkSystem {
-          system = "x86_64-linux";
-          modules = [ ./machines/Fondue ];
-        };
-        Raclette = mkSystem {
-          system = "x86_64-linux";
-          modules = [ ./machines/Raclette ];
-        };
-        Tartiflette = mkSystem {
-          system = "x86_64-linux";
-          modules = [ ./machines/Tartiflette ];
-        };
-        NixMac = mkSystem { ## Non cheese related so down you go...
-          system = "x86_64-linux";
-          modules = [ ./machines/NixMac ];
-        };
-      };
+      nixosConfigurations = nixpkgs.lib.genAttrs machineNames
+        (name: mkSystem { inherit name; });
     };
 }
